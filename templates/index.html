@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourseIQ — Find Your Next Course</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      padding: 5rem 2rem 4rem;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(245,158,11,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 80% 80%, rgba(16,185,129,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-label::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--amber);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .hero-headline em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--slate);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-search {
+      max-width: 640px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .hero-search .search-bar-wrap {
+      background: var(--navy-light);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 0.4rem;
+      gap: 0.4rem;
+    }
+
+    .hero-search .search-input {
+      background: transparent;
+      border: none;
+      font-size: 1.05rem;
+      padding: 0.65rem 1rem 0.65rem 2.8rem;
+    }
+
+    .hero-search .search-input:focus {
+      box-shadow: none;
+    }
+
+    .hero-search .search-icon {
+      left: 1.2rem;
+    }
+
+    .hero-search .btn-primary {
+      white-space: nowrap;
+      border-radius: 7px;
+      padding: 0.65rem 1.5rem;
+    }
+
+    .hero-filters {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hero-filters label {
+      font-size: 0.85rem;
+      color: var(--slate);
+    }
+
+    .hero-filters select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: var(--white);
+      background: var(--navy-light);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── Category pills ── */
+    .categories {
+      padding: 2.5rem 0;
+      text-align: center;
+    }
+
+    .pills-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .category-pill {
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--navy-border);
+      color: var(--slate-light);
+      background: var(--navy-light);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .category-pill:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245,158,11,0.08);
+    }
+
+    /* ── Trending ── */
+    .trending {
+      padding: 0 0 4rem;
+    }
+
+    .trending-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .trending-header .section-title { margin-bottom: 0; }
+
+    .trending-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--slate);
+    }
+
+    /* rank badge on cards */
+    .rank-badge {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--slate);
+      background: var(--navy-mid);
+      border: 1px solid var(--navy-border);
+      border-radius: 999px;
+      padding: 0.15rem 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Course<span>IQ</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Discover</a>
+      <a href="/search?query=data science" class="nav-link {% if active_page == 'search' %}active{% endif %}">Explore</a>
+      <a href="/report" class="nav-link {% if active_page == 'report' %}active{% endif %}">Model Report</a>
+      <a href="/data" class="nav-link {% if active_page == 'data' %}active{% endif %}">Data</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero" id="hero-container">
+  <div class="page">
+    <div class="hero-label">623 Courses · Hybrid AI Recommender · v2</div>
+
+    <h1 class="hero-headline fade-up">
+      Find Your<br><span id="hero-rotating-text-root" style="display:inline-block;"></span>
+    </h1>
+    <div id="hero-subtitle-root" class="hero-sub fade-up fade-up-1">
+      Powered by TF-IDF + KNN with Bayesian popularity scoring.<br>
+      Type anything — skills, topics, goals.
+    </div>
+
+    <div class="hero-search fade-up fade-up-2">
+      <form id="landing-search-form">
+        <div class="search-bar-wrap">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+          </span>
+          <input id="landing-query" type="text" class="search-input"
+                 placeholder="e.g. machine learning, python, data analytics…"
+                 autocomplete="off" autofocus>
+          <button type="submit" class="btn-primary">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="hero-filters fade-up fade-up-3">
+      <label for="landing-level">Level:</label>
+      <select id="landing-level">
+        <option value="All">All levels</option>
+        {% for lvl in levels %}
+        <option value="{{ lvl }}">{{ lvl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</section>
+
+<!-- ── Category pills ── -->
+<section class="categories" data-reveal="up">
+  <div class="page">
+    <p class="section-label">Browse by category</p>
+    <div class="pills-row">
+      <button class="category-pill" data-query="data science machine learning" data-category="Data Science">📊 Data Science</button>
+      <button class="category-pill" data-query="python programming software" data-category="Software Development">💻 Programming</button>
+      <button class="category-pill" data-query="cybersecurity network security" data-category="Cybersecurity">🔒 Cybersecurity</button>
+      <button class="category-pill" data-query="business management strategy" data-category="Business">📈 Business</button>
+      <button class="category-pill" data-query="digital marketing social media" data-category="Marketing">📣 Marketing</button>
+      <button class="category-pill" data-query="finance investing accounting" data-category="Finance">💰 Finance</button>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" style="max-width:1200px;margin:0 auto 3rem;">
+
+<!-- ── Trending ── -->
+<section class="trending">
+  <div class="page">
+    <div class="trending-header" data-reveal="up">
+      <div>
+        <p class="section-label">🔥 Trending now</p>
+        <h2 class="section-title">Top Courses</h2>
+      </div>
+      <span class="trending-stat">Highest popularity score from dataset</span>
+    </div>
+
+    <div class="courses-grid">
+      {% for course in trending %}
+      <div class="course-card fade-up" data-reveal="up" data-reveal-delay="{{ loop.index0 * 0.08 }}s" style="animation-delay: {{ loop.index0 * 0.07 }}s; position: relative; overflow: hidden; isolation: isolate;">
+        <div class="pixel-background-root" style="position: absolute; inset: 0; z-index: 0; pointer-events: none;"></div>
+        <div style="position: relative; z-index: 10; height: 100%; display: flex; flex-direction: column;">
+        <span class="rank-badge">#{{ loop.index }}</span>
+        <div class="card-platform">{{ course.platform }}</div>
+        <div class="card-title">{{ course.title }}</div>
+        <div class="card-meta">
+          <span class="card-rating">
+            <span class="stars">★★★★★</span>
+            {{ course.rating }}
+          </span>
+          <span class="card-duration">⏱ {{ course.duration }}</span>
+        </div>
+        <div class="card-badges">
+          <span class="badge badge-level">{{ course.level }}</span>
+          <span class="badge badge-domain">{{ course.category }}</span>
+        </div>
+        <div class="card-footer">
+          <a href="{{ course.course_link }}" target="_blank" rel="noopener" class="btn-view">
+            View Course
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 8h10M9 4l4 4-4 4"/>
+            </svg>
+          </a>
+        </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  CourseIQ · Hybrid Recommender v2 · 623 Coursera courses · SD-P@10: 96.25%
+</footer>
+
+<script src="/static/app.js"></script>
+<script type="module">
+  import { initLineWaves } from '/static/LineWaves.js';
+  document.addEventListener('DOMContentLoaded', () => {
+    initLineWaves('hero-container');
+  });
+</script>
+<script type="module" src="/static/dist/bundle.js"></script>
+<link rel="stylesheet" href="/static/dist/main.css">
+</body>
+</html>

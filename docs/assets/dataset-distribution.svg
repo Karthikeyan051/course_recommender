@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" width="1200" height="490" role="img" aria-label="CourseIQ Dataset Distribution Across Categories, Sub-Domains, Difficulty Levels, and Course Formats">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131924"/>
+      <stop offset="100%" stop-color="#0f141d"/>
+    </linearGradient>
+    <linearGradient id="catAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="sdCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .head { font-size: 14px; font-weight: 700; fill: #f0f4f8; }
+      .sub { font-size: 10.5px; fill: #8b9ab0; letter-spacing: 0.9px; }
+      .rowLbl { font-size: 11px; fill: #c9d5e0; }
+      .rowVal { font-size: 11px; font-weight: 600; fill: #f0f4f8; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="490" rx="18" fill="#0d1117" stroke="#2a3547" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="mono" font-size="11" fill="#34d399" letter-spacing="2">DATA EXPLORER · COURSERA_COURSE_DATASET_V3.CSV (623 COURSES)</text>
+  <text x="32" y="66" class="sans" font-size="24" font-weight="800" fill="#f0f4f8">Catalog Composition &amp; Taxonomy Breakdown</text>
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#1e2736" stroke-width="1.5"/>
+
+  <!-- LEFT PANEL: All 13 Categories (max = 160 -> 285px) -->
+  <g transform="translate(32, 104)">
+    <rect width="560" height="356" rx="14" fill="url(#pBg)" stroke="#2a3547"/>
+    <text x="22" y="30" class="sans head">Primary Categories (n = 623)</text>
+    <text x="22" y="47" class="mono sub">13 MULTI-LABEL MAPPED DOMAINS</text>
+
+    <!-- y starts at 68, step = 21.5, bar x=190, maxW=310 -->
+    <g class="sans rowLbl">
+      <text x="22" y="75">Data Analytics</text>
+      <text x="22" y="96.5">Data Science</text>
+      <text x="22" y="118">Business &amp; Management</text>
+      <text x="22" y="139.5">Programming</text>
+      <text x="22" y="161">Cloud &amp; DevOps</text>
+      <text x="22" y="182.5">Cybersecurity</text>
+      <text x="22" y="204">Other</text>
+      <text x="22" y="225.5">Math &amp; Statistics</text>
+      <text x="22" y="247">Finance</text>
+      <text x="22" y="268.5">UX &amp; Design</text>
+      <text x="22" y="290">Databases &amp; SQL</text>
+      <text x="22" y="311.5">Marketing</text>
+      <text x="22" y="333">Healthcare</text>
+    </g>
+
+    <!-- Tracks -->
+    <g fill="#1b2433">
+      <rect x="190" y="65" width="310" height="12" rx="6"/>
+      <rect x="190" y="86.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="108" width="310" height="12" rx="6"/>
+      <rect x="190" y="129.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="151" width="310" height="12" rx="6"/>
+      <rect x="190" y="172.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="194" width="310" height="12" rx="6"/>
+      <rect x="190" y="215.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="237" width="310" height="12" rx="6"/>
+      <rect x="190" y="258.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="280" width="310" height="12" rx="6"/>
+      <rect x="190" y="301.5" width="310" height="12" rx="6"/>
+      <rect x="190" y="323" width="310" height="12" rx="6"/>
+    </g>
+
+    <!-- Bars (w = count / 160 * 310) -->
+    <g fill="url(#catAmber)">
+      <rect x="190" y="65" width="310" height="12" rx="6"><animate attributeName="width" from="0" to="310" dur="1.0s" fill="freeze"/></rect>
+      <rect x="190" y="86.5" width="259.6" height="12" rx="6"><animate attributeName="width" from="0" to="259.6" dur="1.08s" fill="freeze"/></rect>
+      <rect x="190" y="108" width="153.1" height="12" rx="6"><animate attributeName="width" from="0" to="153.1" dur="1.16s" fill="freeze"/></rect>
+      <rect x="190" y="129.5" width="149.2" height="12" rx="6"><animate attributeName="width" from="0" to="149.2" dur="1.24s" fill="freeze"/></rect>
+      <rect x="190" y="151" width="120.1" height="12" rx="6"><animate attributeName="width" from="0" to="120.1" dur="1.32s" fill="freeze"/></rect>
+      <rect x="190" y="172.5" width="108.5" height="12" rx="6"><animate attributeName="width" from="0" to="108.5" dur="1.40s" fill="freeze"/></rect>
+      <rect x="190" y="194" width="38.8" height="12" rx="6" opacity="0.8"/>
+      <rect x="190" y="215.5" width="31.0" height="12" rx="6" opacity="0.8"/>
+      <rect x="190" y="237" width="13.6" height="12" rx="6" opacity="0.75"/>
+      <rect x="190" y="258.5" width="9.7" height="12" rx="6" opacity="0.75"/>
+      <rect x="190" y="280" width="5.8" height="12" rx="6" opacity="0.7"/>
+      <rect x="190" y="301.5" width="5.8" height="12" rx="6" opacity="0.7"/>
+      <rect x="190" y="323" width="3" height="12" rx="1.5" opacity="0.7"/>
+    </g>
+
+    <!-- Counts -->
+    <g class="mono rowVal" text-anchor="end">
+      <text x="538" y="75">160</text>
+      <text x="538" y="96.5">134</text>
+      <text x="538" y="118">79</text>
+      <text x="538" y="139.5">77</text>
+      <text x="538" y="161">62</text>
+      <text x="538" y="182.5">56</text>
+      <text x="538" y="204">20</text>
+      <text x="538" y="225.5">16</text>
+      <text x="538" y="247">7</text>
+      <text x="538" y="268.5">5</text>
+      <text x="538" y="290">3</text>
+      <text x="538" y="311.5">3</text>
+      <text x="538" y="333">1</text>
+    </g>
+  </g>
+
+  <!-- RIGHT TOP: Top 8 Sub-Domains (max = 101 -> 310px) -->
+  <g transform="translate(612, 104)">
+    <rect width="556" height="224" rx="14" fill="url(#pBg)" stroke="#2a3547"/>
+    <text x="22" y="30" class="sans head">Top 8 Sub-Domains</text>
+    <text x="22" y="47" class="mono sub">OUT OF 17 FINE-GRAINED TOPICS</text>
+
+    <g class="sans rowLbl">
+      <text x="22" y="74">Cloud Engineering</text>
+      <text x="22" y="93">Statistics</text>
+      <text x="22" y="112">Machine Learning</text>
+      <text x="22" y="131">Cybersecurity</text>
+      <text x="22" y="150">Leadership</text>
+      <text x="22" y="169">Python</text>
+      <text x="22" y="188">Finance</text>
+      <text x="22" y="207">Project Management</text>
+    </g>
+
+    <g fill="#1b2433">
+      <rect x="172" y="64" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="83" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="102" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="121" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="140" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="159" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="178" width="322" height="11" rx="5.5"/>
+      <rect x="172" y="197" width="322" height="11" rx="5.5"/>
+    </g>
+
+    <!-- w = count / 101 * 322 -->
+    <g fill="url(#sdCyan)">
+      <rect x="172" y="64" width="322" height="11" rx="5.5"><animate attributeName="width" from="0" to="322" dur="1.0s" fill="freeze"/></rect>
+      <rect x="172" y="83" width="232.7" height="11" rx="5.5"><animate attributeName="width" from="0" to="232.7" dur="1.1s" fill="freeze"/></rect>
+      <rect x="172" y="102" width="207.2" height="11" rx="5.5"><animate attributeName="width" from="0" to="207.2" dur="1.2s" fill="freeze"/></rect>
+      <rect x="172" y="121" width="200.9" height="11" rx="5.5"><animate attributeName="width" from="0" to="200.9" dur="1.3s" fill="freeze"/></rect>
+      <rect x="172" y="140" width="162.6" height="11" rx="5.5"><animate attributeName="width" from="0" to="162.6" dur="1.35s" fill="freeze"/></rect>
+      <rect x="172" y="159" width="153.0" height="11" rx="5.5"><animate attributeName="width" from="0" to="153.0" dur="1.4s" fill="freeze"/></rect>
+      <rect x="172" y="178" width="149.8" height="11" rx="5.5"><animate attributeName="width" from="0" to="149.8" dur="1.45s" fill="freeze"/></rect>
+      <rect x="172" y="197" width="124.3" height="11" rx="5.5"><animate attributeName="width" from="0" to="124.3" dur="1.5s" fill="freeze"/></rect>
+    </g>
+
+    <g class="mono rowVal" text-anchor="end">
+      <text x="534" y="74">101</text>
+      <text x="534" y="93">73</text>
+      <text x="534" y="112">65</text>
+      <text x="534" y="131">63</text>
+      <text x="534" y="150">51</text>
+      <text x="534" y="169">48</text>
+      <text x="534" y="188">47</text>
+      <text x="534" y="207">39</text>
+    </g>
+  </g>
+
+  <!-- RIGHT BOTTOM: Difficulty Stacked Bar + Format Pills -->
+  <g transform="translate(612, 344)">
+    <rect width="556" height="116" rx="14" fill="url(#pBg)" stroke="#2a3547"/>
+    <text x="22" y="28" class="sans head">Difficulty Distribution</text>
+    <text x="534" y="28" text-anchor="end" class="mono sub">AVG RATING: 4.64 / 5.0</text>
+
+    <!-- Stacked bar width = 512 -->
+    <!-- Beginner 413 (339.4), Intermediate 153 (125.7), Mixed 39 (32.1), Advanced 18 (14.8) -->
+    <g transform="translate(22, 42)">
+      <rect x="0" y="0" width="337.4" height="18" rx="4" fill="#10b981"/>
+      <rect x="339.4" y="0" width="123.7" height="18" rx="4" fill="#f59e0b"/>
+      <rect x="465.1" y="0" width="30.1" height="18" rx="4" fill="#38bdf8"/>
+      <rect x="497.2" y="0" width="14.8" height="18" rx="4" fill="#a78bfa"/>
+    </g>
+
+    <g transform="translate(22, 78)" class="mono" font-size="10.2">
+      <circle cx="5" cy="-3" r="4" fill="#10b981"/>
+      <text x="14" y="0" fill="#c9d5e0">Beginner <tspan fill="#34d399">413 (66.3%)</tspan></text>
+
+      <circle cx="164" cy="-3" r="4" fill="#f59e0b"/>
+      <text x="173" y="0" fill="#c9d5e0">Interm. <tspan fill="#fbbf24">153 (24.6%)</tspan></text>
+
+      <circle cx="318" cy="-3" r="4" fill="#38bdf8"/>
+      <text x="327" y="0" fill="#c9d5e0">Mixed <tspan fill="#7dd3fc">39</tspan></text>
+
+      <circle cx="408" cy="-3" r="4" fill="#a78bfa"/>
+      <text x="417" y="0" fill="#c9d5e0">Advanced <tspan fill="#c4b5fd">18</tspan></text>
+    </g>
+
+    <text x="22" y="102" class="mono" font-size="9.8" fill="#8b9ab0">
+      Formats: Course <tspan fill="#f0f4f8">299</tspan> · Specialization <tspan fill="#f0f4f8">223</tspan> · Prof. Cert <tspan fill="#f0f4f8">81</tspan> · Guided Project <tspan fill="#f0f4f8">19</tspan> · Project <tspan fill="#f0f4f8">1</tspan>
+    </text>
+  </g>
+</svg>

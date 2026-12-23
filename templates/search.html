@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results — CourseIQ</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .search-header {
+      padding: 2rem 0 1.5rem;
+      border-bottom: 1px solid var(--navy-border);
+      margin-bottom: 2rem;
+    }
+
+    .search-header-inner {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-header .search-bar-wrap {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .results-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ── Filters sidebar ── */
+    .filters-panel {
+      background: var(--navy-light);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: sticky;
+      top: 80px;
+    }
+
+    .filters-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-light);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .filter-select {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: var(--white);
+      background: var(--navy-mid);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-select:focus { border-color: var(--amber); }
+
+    .filter-slider {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .filter-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .filter-slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    /* ── Results column ── */
+    .results-column {}
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .results-info {
+      font-size: 0.9rem;
+      color: var(--slate);
+    }
+
+    .results-info strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .results-count-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.25);
+      color: var(--amber);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 768px) {
+      .results-layout {
+        grid-template-columns: 1fr;
+      }
+      .filters-panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Course<span>IQ</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Discover</a>
+      <a href="/search?query=data science" class="nav-link {% if active_page == 'search' %}active{% endif %}">Explore</a>
+      <a href="/report" class="nav-link {% if active_page == 'report' %}active{% endif %}">Model Report</a>
+      <a href="/data" class="nav-link {% if active_page == 'data' %}active{% endif %}">Data</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Search bar header ── -->
+<div class="search-header">
+  <div class="page">
+    <div class="search-header-inner">
+      <a href="/" class="btn-outline" style="white-space:nowrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Back
+      </a>
+      <form id="search-form" class="search-bar-wrap">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </span>
+        <input id="search-input" type="text" class="search-input"
+               placeholder="Search courses…" autocomplete="off"
+               value="{{ query }}">
+        <button type="submit" class="btn-primary">Go</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main layout ── -->
+<div class="page" style="padding-top:0;padding-bottom:4rem;">
+  <div class="results-layout">
+
+    <!-- Filters sidebar -->
+    <aside class="filters-panel" data-reveal="left">
+      <div class="filters-title">⚙ Filters</div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="filter-level">Level</label>
+        <select id="filter-level" class="filter-select">
+          <option value="All">All levels</option>
+          {% for lvl in levels %}
+          <option value="{{ lvl }}" {% if lvl == level %}selected{% endif %}>{{ lvl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="filter-domain">Sub-domain</label>
+        <select id="filter-domain" class="filter-select">
+          <option value="All">All sub-domains</option>
+          {% for sd in sub_domains %}
+          <option value="{{ sd }}" {% if sd == sub_domain %}selected{% endif %}>{{ sd }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-slider-row">
+          <label class="filter-label" for="filter-topn" style="margin-bottom:0">Results</label>
+          <span class="filter-slider-val" id="filter-topn-label">10</span>
+        </div>
+        <input id="filter-topn" type="range" class="filter-slider"
+               min="5" max="20" step="1" value="10">
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--slate);margin-top:0.25rem">
+          <span>5</span><span>20</span>
+        </div>
+      </div>
+
+      <div class="filter-group" style="padding-top:0.5rem;border-top:1px solid var(--navy-border)">
+        <p style="font-size:0.75rem;color:var(--slate);line-height:1.5">
+          Hybrid score: <strong style="color:var(--amber)">80%</strong> content
+          + <strong style="color:var(--amber)">10%</strong> popularity
+          + <strong style="color:var(--amber)">10%</strong> rating
+        </p>
+      </div>
+    </aside>
+
+    <!-- Results column -->
+    <main class="results-column">
+      <div class="results-meta" data-reveal="up">
+        <p class="results-info">
+          Showing <strong><span id="results-count">…</span></strong> results for
+          <strong>"<span id="results-query">{{ query }}</span>"</strong>
+        </p>
+      </div>
+
+      <div id="results-grid" class="courses-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  CourseIQ · Hybrid Recommender v2 · 623 Coursera courses · SD-P@10: 96.25%
+</footer>
+
+<script src="/static/app.js"></script>
+<script type="module" src="/static/dist/bundle.js"></script>
+</body>
+</html>

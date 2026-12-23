@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="CourseIQ End-to-End Architecture and Training Pipeline">
+  <defs>
+    <linearGradient id="nodeBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161c26"/>
+      <stop offset="100%" stop-color="#10151e"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .sans { font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .nTitle { font-size: 14px; font-weight: 700; fill: #f0f4f8; }
+      .nLine { font-size: 10.5px; fill: #94a3b8; }
+      .nStep { font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; }
+      .flow { stroke-dasharray: 5 5; animation: dash 1.8s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="#0d1117" stroke="#2a3547" stroke-width="1.5"/>
+
+  <text x="32" y="36" class="mono" font-size="11" fill="#7dd3fc" letter-spacing="2">SYSTEM ARCHITECTURE &amp; TRAINING PIPELINE</text>
+  <text x="32" y="62" class="sans" font-size="22" font-weight="800" fill="#f0f4f8">From Raw Course CSV to Real-Time Hybrid Recommendations</text>
+  <line x1="32" y1="78" x2="1168" y2="78" stroke="#1e2736" stroke-width="1.5"/>
+
+  <!-- Connectors with animated flow dots -->
+  <g stroke-width="2" fill="none">
+    <line x1="226" y1="186" x2="262" y2="186" stroke="#f59e0b" class="flow"/>
+    <line x1="454" y1="186" x2="490" y2="186" stroke="#10b981" class="flow"/>
+    <line x1="682" y1="186" x2="718" y2="186" stroke="#38bdf8" class="flow"/>
+    <line x1="910" y1="186" x2="946" y2="186" stroke="#a78bfa" class="flow"/>
+  </g>
+  <circle r="4" cy="186" fill="#fbbf24" filter="url(#glow)">
+    <animate attributeName="cx" values="226;262" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="4" cy="186" fill="#34d399" filter="url(#glow)">
+    <animate attributeName="cx" values="454;490" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="4" cy="186" fill="#7dd3fc" filter="url(#glow)">
+    <animate attributeName="cx" values="682;718" dur="1.4s" begin="0.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="4" cy="186" fill="#c4b5fd" filter="url(#glow)">
+    <animate attributeName="cx" values="910;946" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Node 1: Data -->
+  <g transform="translate(34, 112)">
+    <rect width="192" height="148" rx="14" fill="url(#nodeBg)" stroke="#f59e0b" stroke-opacity="0.55"/>
+    <rect width="192" height="4" rx="2" fill="#f59e0b"/>
+    <text x="16" y="28" class="mono nStep" fill="#fbbf24">01 · INGEST</text>
+    <text x="16" y="54" class="sans nTitle">Course Dataset</text>
+    <text x="16" y="79" class="mono nLine">coursera_course_</text>
+    <text x="16" y="95" class="mono nLine">dataset_v3.csv</text>
+    <text x="16" y="117" class="mono nLine" fill="#cbd5e1">• 623 rows · 12 cols</text>
+    <text x="16" y="133" class="mono nLine" fill="#cbd5e1">• Noisy desc dropped</text>
+  </g>
+
+  <!-- Node 2: Feature Engineering -->
+  <g transform="translate(262, 112)">
+    <rect width="192" height="148" rx="14" fill="url(#nodeBg)" stroke="#10b981" stroke-opacity="0.55"/>
+    <rect width="192" height="4" rx="2" fill="#10b981"/>
+    <text x="16" y="28" class="mono nStep" fill="#34d399">02 · FEATURES</text>
+    <text x="16" y="54" class="sans nTitle">Signal Engineering</text>
+    <text x="16" y="79" class="mono nLine" fill="#cbd5e1">• Title 4× · Tags 3×</text>
+    <text x="16" y="97" class="mono nLine" fill="#cbd5e1">• 13 Cat / 17 Sub-dom</text>
+    <text x="16" y="115" class="mono nLine" fill="#cbd5e1">• Multi-label mapping</text>
+    <text x="16" y="133" class="mono nLine" fill="#cbd5e1">• Bayesian popularity</text>
+  </g>
+
+  <!-- Node 3: Model Training -->
+  <g transform="translate(490, 112)">
+    <rect width="192" height="148" rx="14" fill="url(#nodeBg)" stroke="#38bdf8" stroke-opacity="0.55"/>
+    <rect width="192" height="4" rx="2" fill="#38bdf8"/>
+    <text x="16" y="28" class="mono nStep" fill="#7dd3fc">03 · TRAIN &amp; TUNE</text>
+    <text x="16" y="54" class="sans nTitle">Hybrid v2 Pipeline</text>
+    <text x="16" y="79" class="mono nLine" fill="#cbd5e1">• TF-IDF (8k, 1–3g)</text>
+    <text x="16" y="97" class="mono nLine" fill="#cbd5e1">• Cosine KNN index</text>
+    <text x="16" y="115" class="mono nLine" fill="#cbd5e1">• 38-combo grid</text>
+    <text x="16" y="133" class="mono nLine" fill="#cbd5e1">• 5-Fold CV (5.31s)</text>
+  </g>
+
+  <!-- Node 4: Model Artifacts -->
+  <g transform="translate(718, 112)">
+    <rect width="192" height="148" rx="14" fill="url(#nodeBg)" stroke="#a78bfa" stroke-opacity="0.55"/>
+    <rect width="192" height="4" rx="2" fill="#a78bfa"/>
+    <text x="16" y="28" class="mono nStep" fill="#c4b5fd">04 · ARTIFACTS</text>
+    <text x="16" y="54" class="sans nTitle">Serialized Bundle</text>
+    <text x="16" y="79" class="mono nLine">model_output/</text>
+    <text x="16" y="97" class="mono nLine" fill="#cbd5e1">• recommender_</text>
+    <text x="16" y="113" class="mono nLine" fill="#cbd5e1">  bundle.pkl (8.2 MB)</text>
+    <text x="16" y="133" class="mono nLine" fill="#cbd5e1">• training_report.json</text>
+  </g>
+
+  <!-- Node 5: Web App -->
+  <g transform="translate(946, 112)">
+    <rect width="220" height="148" rx="14" fill="url(#nodeBg)" stroke="#fbbf24" stroke-opacity="0.65"/>
+    <rect width="220" height="4" rx="2" fill="#fbbf24"/>
+    <text x="16" y="28" class="mono nStep" fill="#fbbf24">05 · SERVE</text>
+    <text x="16" y="54" class="sans nTitle">Flask + React UI</text>
+    <text x="16" y="79" class="mono nLine" fill="#cbd5e1">• POST /recommend API</text>
+    <text x="16" y="97" class="mono nLine" fill="#cbd5e1">• / · /search · /data</text>
+    <text x="16" y="115" class="mono nLine" fill="#cbd5e1">• /report (MagicBento)</text>
+    <text x="16" y="133" class="mono nLine" fill="#cbd5e1">• static/dist/ bundle</text>
+  </g>
+
+  <!-- Bottom note -->
+  <text x="600" y="294" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b" letter-spacing="1.2">
+    FINAL SCORING: 0.80 × CONTENT SIMILARITY + 0.10 × BAYESIAN POPULARITY + 0.10 × NORMALIZED RATING
+  </text>
+</svg>

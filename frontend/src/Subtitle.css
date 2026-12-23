@@ -1,0 +1,22 @@
+.hero-subtitle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.1rem;
+  color: var(--slate);
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  margin-top: 1rem;
+}
+
+.subtitle-line {
+  display: flex;
+  white-space: pre-wrap;
+  justify-content: center;
+  text-align: center;
+}

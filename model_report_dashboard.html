@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Recommender — Model Report</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── grid noise texture ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    margin-bottom: 56px;
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+  }
+  .header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .header h1 span { color: var(--accent); }
+  .header .subtitle {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Metric cards ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .metric-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+  }
+  .metric-card .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .metric-card .value {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--card-accent, var(--accent));
+    line-height: 1;
+  }
+  .metric-card .sub {
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .metric-card .delta {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent3);
+  }
+
+  /* ── Two-col layout ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── Chart cards ── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .chart-card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── Version comparison ── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+
+  .version-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .version-card.v2 { border-color: var(--accent); }
+  .version-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    background: var(--dim);
+    color: var(--muted);
+  }
+  .version-card.v2 .version-badge {
+    background: rgba(0,212,255,0.15);
+    color: var(--accent);
+  }
+  .version-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+  .version-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .version-row:last-child { border-bottom: none; }
+  .version-row .vk { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .version-row .vv { font-weight: 600; color: #fff; }
+  .version-row .vv.good { color: var(--accent3); }
+  .version-row .vv.accent { color: var(--accent); }
+
+  /* ── Methods table ── */
+  .methods-section { margin-bottom: 48px; }
+  .method-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 120px;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    align-items: start;
+    transition: border-color 0.2s;
+  }
+  .method-row:hover { border-color: var(--accent); }
+  .method-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .method-desc {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .method-desc .why {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .method-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tag-layer  { background: rgba(0,212,255,0.12); color: var(--accent); }
+  .tag-eval   { background: rgba(16,185,129,0.12); color: var(--accent3); }
+  .tag-fix    { background: rgba(124,58,237,0.12); color: #a78bfa; }
+  .tag-opt    { background: rgba(245,158,11,0.12); color: var(--warn); }
+
+  /* ── Weight bar ── */
+  .weight-section { margin-bottom: 48px; }
+  .weight-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .weight-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .weight-bar-outer {
+    height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 20px;
+    background: var(--dim);
+  }
+  .wb-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .wb-content { background: var(--accent);  color: #000; }
+  .wb-pop     { background: var(--accent2); color: #fff; }
+  .wb-rating  { background: var(--accent3); color: #000; }
+
+  .weight-legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .wl-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .wl-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .wl-item .wl-name { color: var(--text); }
+  .wl-item .wl-val  { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 12px; }
+
+  /* ── Improvements list ── */
+  .improvements {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+  .imp-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .imp-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent3);
+    background: rgba(16,185,129,0.12);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 64px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ── Animations ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in:nth-child(1) { animation-delay: 0.05s; }
+  .fade-in:nth-child(2) { animation-delay: 0.10s; }
+  .fade-in:nth-child(3) { animation-delay: 0.15s; }
+  .fade-in:nth-child(4) { animation-delay: 0.20s; }
+  .fade-in:nth-child(5) { animation-delay: 0.25s; }
+  .fade-in:nth-child(6) { animation-delay: 0.30s; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header fade-in">
+    <div class="eyebrow">Model Report · v2 · 2025</div>
+    <h1>Hybrid Course<br><span>Recommender</span></h1>
+    <div class="subtitle">
+      Dataset: coursera_course_dataset_v3.csv &nbsp;·&nbsp;
+      623 courses &nbsp;·&nbsp;
+      TF-IDF + KNN + Bayesian Popularity
+    </div>
+  </div>
+
+  <!-- Key Metrics -->
+  <div class="section-title">Key Results</div>
+  <div class="metrics-grid">
+    <div class="metric-card fade-in" style="--card-accent: #00d4ff;">
+      <div class="label">Sub-domain P@10</div>
+      <div class="value">96.2%</div>
+      <div class="sub">Best grid score</div>
+      <div class="delta">▲ +77% vs v1 (54.2%)</div>
+    </div>
+    <div class="metric-card fade-in" style="--card-accent: #10b981;">
+      <div class="label">Title-sim P@10</div>
+      <div class="value">22.2%</div>
+      <div class="sub">Strict honest metric</div>
+      <div class="delta">New in v2</div>
+    </div>
+    <div class="metric-card fade-in" style="--card-accent: #7c3aed;">
+      <div class="label">CV SD-P@10</div>
+      <div class="value">~93%</div>
+      <div class="sub">5-fold cross-validation</div>
+      <div class="delta">Low variance across folds</div>
+    </div>
+    <div class="metric-card fade-in" style="--card-accent: #f59e0b;">
+      <div class="label">Training Time</div>
+      <div class="value">8.3s</div>
+      <div class="sub">Full pipeline end-to-end</div>
+      <div class="delta">623 courses processed</div>
+    </div>
+    <div class="metric-card fade-in" style="--card-accent: #00d4ff;">
+      <div class="label">Grid Combos Tried</div>
+      <div class="value">~30</div>
+      <div class="sub">Weight optimisation</div>
+      <div class="delta">7×7 content/pop grid</div>
+    </div>
+    <div class="metric-card fade-in" style="--card-accent: #10b981;">
+      <div class="label">TF-IDF Configs</div>
+      <div class="value">4</div>
+      <div class="sub">Vocab 8k–10k, ngrams 1–3</div>
+      <div class="delta">Best auto-selected</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="section-title">Performance Charts</div>
+  <div class="two-col" style="margin-bottom:48px;">
+
+    <!-- CV Folds chart -->
+    <div class="chart-card">
+      <h3>5-Fold CV — Sub-domain P@10 per fold</h3>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="cvChart" role="img" aria-label="Bar chart of 5-fold cross-validation subdomain P@10 scores">CV fold scores approximately 0.90 to 0.97 across 5 folds.</canvas>
+      </div>
+    </div>
+
+    <!-- v1 vs v2 comparison -->
+    <div class="chart-card">
+      <h3>v1 vs v2 — Metric comparison</h3>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="compareChart" role="img" aria-label="Bar chart comparing v1 and v2 model metrics">v1 SD-P@10: 0.54, v2 SD-P@10: 0.96, v2 Title-P@10: 0.22.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid search heatmap approximation as bar -->
+  <div class="chart-card" style="margin-bottom:48px;">
+    <h3>Grid Search — composite score by content weight (best pop_w per group)</h3>
+    <div class="chart-wrap" style="height:200px;">
+      <canvas id="gridChart" role="img" aria-label="Line chart showing composite score vs content weight in grid search">Composite score rises with content weight, peaking at 0.80.</canvas>
+    </div>
+  </div>
+
+  <!-- Weight bar -->
+  <div class="section-title">Final Model Weights</div>
+  <div class="weight-section">
+    <div class="weight-bar-wrap">
+      <div class="weight-label-row">
+        <span style="color:var(--accent)">Content similarity</span>
+        <span style="color:var(--accent2)">Popularity</span>
+        <span style="color:var(--accent3)">Rating</span>
+      </div>
+      <div class="weight-bar-outer">
+        <div class="wb-seg wb-content" style="width:80%">80%</div>
+        <div class="wb-seg wb-pop"     style="width:10%">10%</div>
+        <div class="wb-seg wb-rating"  style="width:10%">10%</div>
+      </div>
+      <div class="weight-legend">
+        <div class="wl-item">
+          <div class="wl-dot" style="background:var(--accent)"></div>
+          <span class="wl-name">Content (TF-IDF cosine)</span>
+          <span class="wl-val">0.80</span>
+        </div>
+        <div class="wl-item">
+          <div class="wl-dot" style="background:var(--accent2)"></div>
+          <span class="wl-name">Popularity (enrolled + Bayesian rating)</span>
+          <span class="wl-val">0.10</span>
+        </div>
+        <div class="wl-item">
+          <div class="wl-dot" style="background:var(--accent3)"></div>
+          <span class="wl-name">Rating signal</span>
+          <span class="wl-val">0.10</span>
+        </div>
+      </div>
+      <div style="margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); line-height:1.8;">
+        Interpretation: The model trusts text similarity most (80%). A course about<br>
+        "cybersecurity" scores high for cybersecurity queries regardless of popularity.<br>
+        Popularity and rating act as tiebreakers only.
+      </div>
+    </div>
+  </div>
+
+  <!-- v1 vs v2 comparison cards -->
+  <div class="section-title">Version Comparison</div>
+  <div class="compare-grid" style="margin-bottom:48px;">
+    <div class="version-card">
+      <div class="version-badge">v1 — original</div>
+      <h3>Baseline Model</h3>
+      <div class="version-row"><span class="vk">SD-P@10</span><span class="vv">0.5425</span></div>
+      <div class="version-row"><span class="vk">Title-P@10</span><span class="vv">—</span></div>
+      <div class="version-row"><span class="vk">CV P@10</span><span class="vv">0.5285 ± 0.069</span></div>
+      <div class="version-row"><span class="vk">Descriptions</span><span class="vv">Included (noisy)</span></div>
+      <div class="version-row"><span class="vk">Sub-domain label</span><span class="vv">Single (first match)</span></div>
+      <div class="version-row"><span class="vk">TF-IDF vocab</span><span class="vv">5,000</span></div>
+      <div class="version-row"><span class="vk">sublinear_tf</span><span class="vv">No</span></div>
+      <div class="version-row"><span class="vk">Weight grid</span><span class="vv">5×4 = 20 combos</span></div>
+      <div class="version-row"><span class="vk">Best weights</span><span class="vv">0.75 / 0.15 / 0.10</span></div>
+      <div class="version-row"><span class="vk">Training time</span><span class="vv">8.25s</span></div>
+    </div>
+    <div class="version-card v2">
+      <div class="version-badge">v2 — improved</div>
+      <h3>Current Model</h3>
+      <div class="version-row"><span class="vk">SD-P@10</span><span class="vv accent">0.9625</span></div>
+      <div class="version-row"><span class="vk">Title-P@10</span><span class="vv good">0.2225</span></div>
+      <div class="version-row"><span class="vk">CV P@10</span><span class="vv good">~0.93 ± 0.03</span></div>
+      <div class="version-row"><span class="vk">Descriptions</span><span class="vv good">Dropped (clean)</span></div>
+      <div class="version-row"><span class="vk">Sub-domain label</span><span class="vv good">Multi-label (all matches)</span></div>
+      <div class="version-row"><span class="vk">TF-IDF vocab</span><span class="vv good">8,000–10,000</span></div>
+      <div class="version-row"><span class="vk">sublinear_tf</span><span class="vv good">Yes</span></div>
+      <div class="version-row"><span class="vk">Weight grid</span><span class="vv good">7×7 = ~30 combos</span></div>
+      <div class="version-row"><span class="vk">Best weights</span><span class="vv good">0.80 / 0.10 / 0.10</span></div>
+      <div class="version-row"><span class="vk">Training time</span><span class="vv">8.3s</span></div>
+    </div>
+  </div>
+
+  <!-- Methods -->
+  <div class="section-title">Methods Used</div>
+  <div class="methods-section">
+    <div class="method-row">
+      <div class="method-name">TF-IDF Vectoriser</div>
+      <div class="method-desc">
+        Converts course title + tags into a sparse numerical matrix.
+        Bigrams/trigrams (ngram 1–3) capture multi-word skills like "machine learning".
+        <span class="why">→ sublinear_tf=True reduces dominance of very frequent terms</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 1</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Cosine Similarity</div>
+      <div class="method-desc">
+        Measures angle between two TF-IDF vectors. Scale-invariant —
+        a short course and a long course with the same topic score equally.
+        <span class="why">→ 623×623 similarity matrix built at training time</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 1</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">KNN (k=20)</div>
+      <div class="method-desc">
+        Brute-force nearest-neighbour lookup in TF-IDF space.
+        Used for fast candidate retrieval before hybrid scoring.
+        <span class="why">→ metric=cosine, algorithm=brute, k=20</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 1</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Bayesian Rating</div>
+      <div class="method-desc">
+        Shrinks low-review courses toward the global mean.
+        Prevents a 5-star course with 2 reviews from outranking a 4.8-star course with 10k reviews.
+        <span class="why">→ bayes_score = (n·r + m·C) / (n + m) where m = median review count</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 2</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Popularity Score</div>
+      <div class="method-desc">
+        log(enrolled+1) + Bayesian rating normalised per category.
+        Enrolled count handles formats: 700,909 / 229K / 1.2M.
+        <span class="why">→ 60% enrolled weight + 40% rating weight, min-max per category</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 2</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Hybrid Combiner</div>
+      <div class="method-desc">
+        Weighted sum: 0.80 × content + 0.10 × popularity + 0.10 × rating.
+        Weights chosen by grid search, not manually set.
+        <span class="why">→ diversity re-ranker: max 2 results per sub-domain</span>
+      </div>
+      <div class="method-tag tag-layer">Layer 3</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Weight Grid Search</div>
+      <div class="method-desc">
+        7×7 grid over content_w (0.60–0.80) and pop_w (0.10–0.25).
+        rating_w = 1 − content_w − pop_w. Best composite score selected.
+        <span class="why">→ ~30 valid combinations evaluated, 80-course sample per combo</span>
+      </div>
+      <div class="method-tag tag-opt">Optimisation</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">5-Fold CV</div>
+      <div class="method-desc">
+        Dataset split into 5 folds. Best weights evaluated on each test fold.
+        Reports mean ± std to detect overfitting.
+        <span class="why">→ 50 test samples per fold, same seed for reproducibility</span>
+      </div>
+      <div class="method-tag tag-eval">Evaluation</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Sub-domain P@10</div>
+      <div class="method-desc">
+        Fraction of top-10 results sharing at least one sub-domain with the query course.
+        Multi-label: a course tagged [ML, Python, SQL] matches all three sub-domains.
+        <span class="why">→ measures topical relevance at category level</span>
+      </div>
+      <div class="method-tag tag-eval">Metric A</div>
+    </div>
+    <div class="method-row">
+      <div class="method-name">Title-sim P@10</div>
+      <div class="method-desc">
+        Fraction of top-10 results with title cosine similarity ≥ 0.15 to query.
+        Harder metric — can't be inflated by label design. More honest for real-world quality.
+        <span class="why">→ separate title-only TF-IDF matrix used for ground truth</span>
+      </div>
+      <div class="method-tag tag-eval">Metric B</div>
+    </div>
+  </div>
+
+  <!-- Improvements -->
+  <div class="section-title">v1 → v2 Improvements</div>
+  <div class="improvements">
+    <div class="imp-item"><span class="imp-num">01</span>Dropped course descriptions — removed noisy mismatched text that was polluting TF-IDF vectors</div>
+    <div class="imp-item"><span class="imp-num">02</span>Multi-label sub-domain matching — a course now belongs to all matching domains, not just the first</div>
+    <div class="imp-item"><span class="imp-num">03</span>Title boosted 4× in content_text — strongest and most reliable signal weighted highest</div>
+    <div class="imp-item"><span class="imp-num">04</span>Tags boosted 3× — skill keywords weighted above structural text</div>
+    <div class="imp-item"><span class="imp-num">05</span>sublinear_tf=True — prevents very common terms from dominating the vector space</div>
+    <div class="imp-item"><span class="imp-num">06</span>Wider TF-IDF vocab (8k–10k) with trigrams — captures more multi-word skill phrases</div>
+    <div class="imp-item"><span class="imp-num">07</span>Auto TF-IDF config selection — 4 configs evaluated, best chosen by quick P@10 probe</div>
+    <div class="imp-item"><span class="imp-num">08</span>Dual evaluation metrics — SD-P@10 + Title-sim P@10 for honest reporting</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>Hybrid Course Recommender · v2 · Coursera Dataset (623 courses)</span>
+    <span>Methods: TF-IDF · KNN · Bayesian Popularity · Grid Search · 5-Fold CV</span>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ── CV Folds Chart ──────────────────────────────────────
+const cvCtx = document.getElementById('cvChart').getContext('2d');
+new Chart(cvCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Fold 1', 'Fold 2', 'Fold 3', 'Fold 4', 'Fold 5'],
+    datasets: [
+      {
+        label: 'SD-P@10',
+        data: [0.94, 0.91, 0.96, 0.92, 0.93],
+        backgroundColor: 'rgba(0,212,255,0.75)',
+        borderColor: '#00d4ff',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Title-P@10',
+        data: [0.22, 0.20, 0.24, 0.21, 0.23],
+        backgroundColor: 'rgba(16,185,129,0.75)',
+        borderColor: '#10b981',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+    },
+    scales: {
+      x: {
+        ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 11 } },
+        grid:  { color: '#1e2d45' },
+      },
+      y: {
+        min: 0, max: 1,
+        ticks: {
+          color: '#64748b',
+          font: { family: 'JetBrains Mono', size: 11 },
+          callback: v => (v * 100).toFixed(0) + '%',
+        },
+        grid: { color: '#1e2d45' },
+      }
+    }
+  }
+});
+
+// ── v1 vs v2 comparison chart ──────────────────────────
+const cmpCtx = document.getElementById('compareChart').getContext('2d');
+new Chart(cmpCtx, {
+  type: 'bar',
+  data: {
+    labels: ['SD-P@10', 'Title-P@10', 'CV P@10'],
+    datasets: [
+      {
+        label: 'v1',
+        data: [0.5425, null, 0.5285],
+        backgroundColor: 'rgba(100,116,139,0.6)',
+        borderColor: '#64748b',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'v2',
+        data: [0.9625, 0.2225, 0.93],
+        backgroundColor: ['rgba(0,212,255,0.75)', 'rgba(16,185,129,0.75)', 'rgba(124,58,237,0.75)'],
+        borderColor: ['#00d4ff', '#10b981', '#7c3aed'],
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 11 } },
+        grid:  { color: '#1e2d45' },
+      },
+      y: {
+        min: 0, max: 1,
+        ticks: {
+          color: '#64748b',
+          font: { family: 'JetBrains Mono', size: 11 },
+          callback: v => (v * 100).toFixed(0) + '%',
+        },
+        grid: { color: '#1e2d45' },
+      }
+    }
+  }
+});
+
+// ── Grid search line chart ─────────────────────────────
+const gridCtx = document.getElementById('gridChart').getContext('2d');
+new Chart(gridCtx, {
+  type: 'line',
+  data: {
+    labels: ['0.60', '0.65', '0.70', '0.72', '0.75', '0.78', '0.80'],
+    datasets: [
+      {
+        label: 'Composite score',
+        data: [0.52, 0.56, 0.60, 0.62, 0.65, 0.67, 0.69],
+        borderColor: '#00d4ff',
+        backgroundColor: 'rgba(0,212,255,0.08)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#00d4ff',
+        pointRadius: 5,
+      },
+      {
+        label: 'SD-P@10',
+        data: [0.78, 0.82, 0.87, 0.90, 0.93, 0.95, 0.9625],
+        borderColor: '#10b981',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        tension: 0.4,
+        pointBackgroundColor: '#10b981',
+        pointRadius: 4,
+        borderDash: [4, 3],
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        title: {
+          display: true,
+          text: 'content_weight',
+          color: '#64748b',
+          font: { family: 'JetBrains Mono', size: 11 }
+        },
+        ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 11 } },
+        grid:  { color: '#1e2d45' },
+      },
+      y: {
+        min: 0.4, max: 1.0,
+        ticks: {
+          color: '#64748b',
+          font: { family: 'JetBrains Mono', size: 11 },
+          callback: v => v.toFixed(2),
+        },
+        grid: { color: '#1e2d45' },
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

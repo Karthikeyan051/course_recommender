@@ -1,0 +1,397 @@
+/* ══════════════════════════════════════════════════
+   MagicBento — Golden Theme for CourseIQ
+══════════════════════════════════════════════════ */
+
+.bento-report-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem 4rem;
+}
+
+.bento-report-hero {
+  padding: 3rem 0 2.5rem;
+  border-bottom: 1px solid var(--navy-border, #2a3547);
+  margin-bottom: 2.5rem;
+}
+
+.bento-report-hero-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.bento-report-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #f0f4f8;
+}
+
+.bento-meta-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.bento-meta-chip {
+  text-align: center;
+}
+
+.bento-meta-chip-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #f59e0b;
+  display: block;
+}
+
+.bento-meta-chip-label {
+  font-size: 0.7rem;
+  color: #8b9ab0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── Bento Card Grid ── */
+.bento-card-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(200px, auto);
+  position: relative;
+  user-select: none;
+}
+
+@media (max-width: 1023px) {
+  .bento-card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 599px) {
+  .bento-card-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Magic Bento Card ── */
+.magic-bento-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid #2a3547;
+  background: #1e2736;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-intensity: 0;
+  --glow-radius: 300px;
+}
+
+.magic-bento-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Card header */
+.magic-bento-card__header {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.magic-bento-card__label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f59e0b;
+}
+
+/* Card content */
+.magic-bento-card__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: #f0f4f8;
+}
+
+.magic-bento-card__title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+  color: #f0f4f8;
+}
+
+.magic-bento-card__description {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.85;
+  color: #b8c5d6;
+}
+
+/* Border glow */
+.magic-bento-card--border-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 6px;
+  background: radial-gradient(
+    var(--glow-radius) circle at var(--glow-x) var(--glow-y),
+    rgba(245, 158, 11, calc(var(--glow-intensity) * 0.8)) 0%,
+    rgba(245, 158, 11, calc(var(--glow-intensity) * 0.4)) 30%,
+    transparent 60%
+  );
+  border-radius: inherit;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.magic-bento-card--border-glow:hover {
+  box-shadow:
+    0 4px 20px rgba(120, 73, 10, 0.4),
+    0 0 30px rgba(245, 158, 11, 0.15);
+}
+
+/* Particle container */
+.particle-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.particle::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: rgba(245, 158, 11, 0.2);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.particle-container:hover {
+  box-shadow:
+    0 4px 20px rgba(120, 73, 10, 0.2),
+    0 0 30px rgba(245, 158, 11, 0.12);
+}
+
+/* Global spotlight */
+.global-spotlight {
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  z-index: 200 !important;
+  pointer-events: none;
+}
+
+.bento-section {
+  position: relative;
+}
+
+/* ── Stat mini-grid inside card ── */
+.stat-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  flex: 1;
+}
+
+.stat-mini-item {
+  text-align: center;
+}
+
+.stat-mini-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #f59e0b;
+  display: block;
+  line-height: 1.2;
+}
+
+.stat-mini-label {
+  font-size: 0.7rem;
+  color: #8b9ab0;
+  display: block;
+  margin-top: 0.2rem;
+}
+
+.stat-mini-delta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: #10b981;
+  display: block;
+  margin-top: 0.15rem;
+}
+
+/* ── Weight bar inside card ── */
+.bento-weight-bar {
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  margin-bottom: 0.75rem;
+}
+
+.bento-weight-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: filter 0.2s;
+}
+
+.bento-weight-seg:hover { filter: brightness(1.15); }
+
+.bento-weight-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.bento-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #b8c5d6;
+}
+
+.bento-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Methodology table inside card ── */
+.bento-method-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.bento-method-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f59e0b;
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #2a3547;
+}
+
+.bento-method-table td {
+  padding: 0.35rem 0.6rem;
+  color: #b8c5d6;
+  border-bottom: 1px solid rgba(42, 53, 71, 0.5);
+}
+
+.bento-method-table td.highlight {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+/* ── Improvements list inside card ── */
+.bento-improvements {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.bento-improvement-item {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.75rem;
+  color: #b8c5d6;
+  line-height: 1.4;
+}
+
+.bento-improvement-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 3px;
+  padding: 0.05rem 0.35rem;
+  flex-shrink: 0;
+}
+
+/* ── v1 vs v2 comparison table ── */
+.bento-comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.bento-comparison-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f59e0b;
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #2a3547;
+}
+
+.bento-comparison-table td {
+  padding: 0.35rem 0.5rem;
+  color: #b8c5d6;
+  border-bottom: 1px solid rgba(42, 53, 71, 0.5);
+}
+
+.bento-comparison-table .good { color: #10b981; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.bento-comparison-table .bad { color: #ef4444; font-family: 'JetBrains Mono', monospace; }
+.bento-comparison-table .highlight { color: #f59e0b; font-weight: 600; }
+
+/* ── Chart canvas wrapper ── */
+.bento-chart-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+.bento-chart-wrap canvas {
+  width: 100% !important;
+  max-height: 100%;
+}
+
+/* Grid positions for bento layout */
+@media (min-width: 1024px) {
+  .bento-card-metrics     { grid-column: 1 / span 2; grid-row: 1; }
+  .bento-card-weights     { grid-column: 3; grid-row: 1; }
+  .bento-card-methods     { grid-column: 4; grid-row: 1 / span 2; }
+  .bento-card-chart-v1v2  { grid-column: 1 / span 2; grid-row: 2; min-height: 320px; }
+  .bento-card-chart-cv    { grid-column: 3; grid-row: 2; min-height: 320px; }
+  .bento-card-comparison  { grid-column: 1 / span 2; grid-row: 3; }
+  .bento-card-improvements{ grid-column: 3 / span 2; grid-row: 3; }
+  .bento-card-chart-grid  { grid-column: 1 / span 4; grid-row: 4; min-height: 280px; }
+}

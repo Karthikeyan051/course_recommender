@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Explorer — CourseIQ</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .data-hero {
+      padding: 2.5rem 0 1.5rem;
+      border-bottom: 1px solid var(--navy-border);
+      margin-bottom: 2rem;
+    }
+    .data-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .data-meta h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      line-height: 1.05;
+    }
+    .data-note {
+      color: var(--slate);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+    .data-table-wrapper {
+      overflow-x: auto;
+      background: var(--navy-dark);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 900px;
+    }
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid rgba(148,163,184,0.15);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+      color: var(--slate-light);
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+    table.data-table th {
+      background: rgba(15,23,42,0.8);
+      color: var(--white);
+      font-weight: 700;
+    }
+    .data-error {
+      padding: 2rem;
+      background: rgba(220,38,38,0.08);
+      border: 1px solid rgba(220,38,38,0.18);
+      border-radius: var(--radius-md);
+      color: #f8d7da;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Course<span>IQ</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Discover</a>
+      <a href="/search?query=data science" class="nav-link {% if active_page == 'search' %}active{% endif %}">Explore</a>
+      <a href="/report" class="nav-link {% if active_page == 'report' %}active{% endif %}">Model Report</a>
+      <a href="/data" class="nav-link {% if active_page == 'data' %}active{% endif %}">Data</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page" style="padding-top:2rem;padding-bottom:4rem;">
+  <section class="data-hero" data-reveal="up">
+    <div class="data-meta">
+      <div>
+        <h1>Course Dataset Explorer</h1>
+        <p class="data-note">Browse the full course dataset loaded by the recommender engine. This page displays all rows from the dataset so you can inspect titles, levels, domains, ratings, and links.</p>
+      </div>
+      <div class="results-count-badge">Rows: {{ count }}</div>
+    </div>
+
+    {% if error %}
+    <div class="data-error">{{ error }}</div>
+    {% endif %}
+  </section>
+
+  <div class="data-table-wrapper" data-reveal="up" data-reveal-delay="0.2s">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for col in columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          {% for col in columns %}
+          <td>{{ row[col] }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+<script type="module" src="/static/dist/bundle.js"></script>
+</body>
+</html>

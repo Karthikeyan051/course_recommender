@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Report — CourseIQ</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/dist/main.css">
+  <link rel="stylesheet" href="/static/dist/ModelReport.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Nav ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Course<span>IQ</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Discover</a>
+      <a href="/search?query=data science" class="nav-link {% if active_page == 'search' %}active{% endif %}">Explore</a>
+      <a href="/report" class="nav-link {% if active_page == 'report' %}active{% endif %}">Model Report</a>
+      <a href="/data" class="nav-link {% if active_page == 'data' %}active{% endif %}">Data</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MagicBento Report (React) ── -->
+<div class="bento-report-wrapper">
+  <div id="report-bento-root"></div>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  CourseIQ · Hybrid Recommender v2 · 623 Coursera courses · SD-P@10: 96.25%
+</footer>
+
+<script src="/static/app.js"></script>
+<script type="module" src="/static/dist/bundle.js"></script>
+</body>
+</html>
